@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- スマホで画面幅に合わせて表示するための設定 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>競馬の期待値・資金配分シミュレーター</title>
+  <meta name="description" content="オッズと自分の予想勝率から、期待値と資金配分を計算する無料ツール（単勝）">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>競馬の期待値・資金配分シミュレーター</h1>
+    <p class="lead">オッズと自分の予想勝率を入れると、期待値とおすすめの資金配分を計算します（単勝）。</p>
+  </header>
+
+  <main>
+    <!-- 注意書き（必ず表示する） -->
+    <section class="notice" aria-label="ご利用上の注意">
+      <p>本ツールは計算の補助であり、的中や利益を保証するものではありません</p>
+      <p>馬券の購入は20歳になってから。無理のない範囲で楽しみましょう</p>
+    </section>
+
+    <!-- 入力エリア（ステップ2で中身を作る） -->
+    <section class="card" id="input-section">
+      <h2>1. 入力</h2>
+      <p class="placeholder">ここに予算と、各馬の「オッズ」「予想勝率」の入力欄が入ります（ステップ2で作成）</p>
+    </section>
+
+    <!-- 期待値の結果エリア（ステップ3で中身を作る） -->
+    <section class="card" id="ev-section">
+      <h2>2. 期待値</h2>
+      <p class="placeholder">ここに馬ごとの期待値と、プラス／マイナスの判定が入ります（ステップ3で作成）</p>
+    </section>
+
+    <!-- 資金配分の結果エリア（ステップ4で中身を作る） -->
+    <section class="card" id="allocation-section">
+      <h2>3. 資金配分</h2>
+      <p class="placeholder">ここに予算の配分結果が入ります（ステップ4で作成）</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <!-- 広告枠（今はダミー） -->
+    <div class="ad-slot" id="ad-slot">広告枠（準備中）</div>
+
+    <!-- note記事へのリンク（今はダミー。href の # を記事のURLに差し替える） -->
+    <p class="note-link">
+      <a href="#" id="note-link">制作記録（note）：競馬予測AIの制作記録 ※準備中</a>
+    </p>
+
+    <p class="footer-notice">本ツールは計算の補助であり、的中や利益を保証するものではありません。<br>
+      馬券の購入は20歳になってから。無理のない範囲で楽しみましょう。</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
