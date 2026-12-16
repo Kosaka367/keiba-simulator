@@ -21,6 +21,8 @@ const addRowHint = document.getElementById("add-row-hint");
 const rateTotal = document.getElementById("rate-total");
 const rateTotalValue = document.getElementById("rate-total-value");
 const horseWarnings = document.getElementById("horse-warnings");
+const evSummary = document.getElementById("ev-summary");
+const evRows = document.getElementById("ev-rows");
 
 // ============================================================
 // 数字の読み取り
@@ -86,7 +88,7 @@ function addRow() {
   const tr = createRow(nextHorseNumber());
   horseRows.appendChild(tr);
   tr.querySelector(".in-odds").focus();
-  validate();
+  update();
 }
 
 function deleteRow(tr) {
@@ -96,7 +98,7 @@ function deleteRow(tr) {
   } else {
     tr.remove();
   }
-  validate();
+  update();
 }
 
 // ============================================================
@@ -197,6 +199,10 @@ function validate() {
       total += row.rate; // 正しい勝率だけを合計する
     }
     markInput(row.tr.querySelector(".in-rate"), rateBad);
+
+    // この行の状態を記録しておく（期待値の計算で使う）
+    row.hasError = numberBad || oddsBad || rateBad;
+    row.isReady = !row.hasError && row.odds !== null && row.rate !== null;
   }
 
   // --- 勝率の合計 ---
@@ -224,6 +230,122 @@ function validate() {
   addRowButton.disabled = isFull;
   addRowHint.textContent = isFull ? `最大${CONFIG.MAX_HORSES}頭まで入力できます。` : "";
   addRowHint.hidden = !isFull;
+
+  return rows;
+}
+
+// ============================================================
+// 期待値の計算
+// ============================================================
+
+// 期待値 = 勝率 × オッズ（小数第2位までに丸める）
+//   例：勝率25%・オッズ5.0倍 → 0.25 × 5.0 = 1.25
+//   勝率は「%」なので、オッズ×勝率 を100で割る。
+//   先に整数に丸めてから100で割ることで、小数の計算誤差を防ぐ
+function calcExpectedValue(odds, rate) {
+  return Math.round(odds * rate + 1e-9) / 100;
+}
+
+// オッズから見た勝率（%）= 1 ÷ オッズ（小数第1位までに丸める）
+//   例：オッズ5.0倍 → 1 ÷ 5.0 = 20.0%
+function calcOddsRate(odds) {
+  return Math.round(1000 / odds) / 10;
+}
+
+// 期待値からプラス／マイナスを判定する（表示と同じ小数第2位の値で判定する）
+function judgeExpectedValue(ev) {
+  if (ev > 1) return { key: "plus", label: "＋ プラス" };
+  if (ev < 1) return { key: "minus", label: "－ マイナス" };
+  return { key: "even", label: "± トントン" };
+}
+
+// ============================================================
+// 期待値の表示
+// ============================================================
+
+// 表の1行を作る（cells は [文字, クラス名] の並び）
+function createResultRow(cells, rowClass) {
+  const tr = document.createElement("tr");
+  if (rowClass) tr.className = rowClass;
+  for (const [text, className] of cells) {
+    const td = document.createElement("td");
+    td.textContent = text;
+    if (className) td.className = className;
+    tr.appendChild(td);
+  }
+  return tr;
+}
+
+function renderExpectedValues(rows) {
+  // 計算できる行と、できない行に分ける
+  const ready = rows
+    .filter((row) => row.isReady)
+    .map((row) => ({
+      number: row.number,
+      rate: row.rate,
+      oddsRate: calcOddsRate(row.odds),
+      ev: calcExpectedValue(row.odds, row.rate),
+    }));
+  const waiting = rows.filter((row) => !row.isReady);
+
+  // 期待値の高い順に並べる（同じ値なら馬番の小さい順）
+  ready.sort((a, b) => b.ev - a.ev || a.number - b.number);
+
+  // --- 表の中身 ---
+  const trs = ready.map((item) => {
+    const judge = judgeExpectedValue(item.ev);
+    return createResultRow(
+      [
+        [`${item.number}`, "col-number"],
+        [`${formatPercent(item.rate)}%`],
+        [`${item.oddsRate.toFixed(1)}%`],
+        [item.ev.toFixed(2), "ev-value"],
+        [judge.label, "ev-judge"],
+      ],
+      `is-${judge.key}`
+    );
+  });
+
+  // 計算できない行は下にまとめる
+  for (const row of waiting) {
+    const numberOk = Number.isInteger(row.number) && row.number >= 1 && row.number <= CONFIG.MAX_HORSES;
+    const rateOk = typeof row.rate === "number" && row.rate > 0 && row.rate <= 100;
+    const oddsOk = typeof row.odds === "number" && row.odds >= 1;
+    trs.push(
+      createResultRow(
+        [
+          [numberOk ? `${row.number}` : "—", "col-number"],
+          [rateOk ? `${formatPercent(row.rate)}%` : "—"],
+          [oddsOk ? `${calcOddsRate(row.odds).toFixed(1)}%` : "—"],
+          ["—", "ev-value"],
+          [row.hasError ? "入力を確認" : "入力待ち", "ev-judge"],
+        ],
+        row.hasError ? "is-error" : "is-waiting"
+      )
+    );
+  }
+  evRows.replaceChildren(...trs);
+
+  // --- 表の上のまとめ ---
+  const plusNumbers = ready.filter((item) => judgeExpectedValue(item.ev).key === "plus").map((item) => `${item.number}番`);
+  if (ready.length === 0) {
+    evSummary.textContent = "オッズと予想勝率を入力すると、ここに期待値が表示されます。";
+    evSummary.className = "summary";
+  } else if (plusNumbers.length === 0) {
+    evSummary.textContent = "このレースは見送り推奨（期待値がプラスの馬がいません）";
+    evSummary.className = "summary is-skip";
+  } else {
+    evSummary.textContent = `期待値がプラスの馬：${plusNumbers.join("、")}`;
+    evSummary.className = "summary is-plus";
+  }
+}
+
+// ============================================================
+// 入力のチェックと期待値の表示を、まとめてやり直す
+// ============================================================
+function update() {
+  const rows = validate();
+  renderExpectedValues(rows);
 }
 
 // ============================================================
@@ -231,14 +353,14 @@ function validate() {
 // ============================================================
 
 // 入力するたびにチェックし直す
-horseRows.addEventListener("input", validate);
-budgetInput.addEventListener("input", validate);
+horseRows.addEventListener("input", update);
+budgetInput.addEventListener("input", update);
 
 // 入力欄から離れたとき、全角数字を半角に直して表示する
 document.getElementById("input-section").addEventListener("change", (event) => {
   if (event.target.matches("input")) {
     event.target.value = toHalfWidth(event.target.value).trim();
-    validate();
+    update();
   }
 });
 
@@ -256,4 +378,4 @@ addRowButton.addEventListener("click", addRow);
 for (let i = 1; i <= CONFIG.INITIAL_ROWS; i++) {
   horseRows.appendChild(createRow(i));
 }
-validate();
+update();

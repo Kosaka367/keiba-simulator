@@ -238,6 +238,105 @@ h2 {
   display: none;
 }
 
+/* ===== 期待値エリア ===== */
+.explain {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  margin-bottom: 12px;
+}
+
+.explain p {
+  margin: 0 0 4px;
+}
+
+/* まとめ（プラスの馬／見送り推奨） */
+.summary {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--color-bg);
+  font-weight: bold;
+}
+
+.summary.is-plus {
+  background: #e3f3ea;
+  color: var(--color-main);
+}
+
+.summary.is-skip {
+  background: #f1f1f1;
+  color: #4a4a4a;
+  border-left: 4px solid #8a8a8a;
+}
+
+/* 期待値の表 */
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.result-table th {
+  font-size: 0.75rem;
+  text-align: right;
+  color: var(--color-muted);
+  padding: 0 6px 6px;
+  line-height: 1.3;
+  font-weight: normal;
+}
+
+.result-table td {
+  text-align: right;
+  padding: 8px 6px;
+  border-top: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.result-table .col-number {
+  text-align: center;
+  font-weight: bold;
+}
+
+.result-table .ev-value {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.result-table .ev-judge {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+/* 判定ごとの色（色だけでなく「＋ プラス」などの文字でも区別している） */
+.result-table tr.is-plus td {
+  background: #e3f3ea;
+}
+
+.result-table tr.is-plus .ev-value,
+.result-table tr.is-plus .ev-judge {
+  color: var(--color-main);
+}
+
+.result-table tr.is-minus .ev-value,
+.result-table tr.is-minus .ev-judge {
+  color: #b03a2e;
+}
+
+.result-table tr.is-even .ev-judge {
+  color: var(--color-muted);
+}
+
+/* 計算していない行（入力待ち・入力を確認） */
+.result-table tr.is-waiting td,
+.result-table tr.is-error td {
+  color: var(--color-muted);
+}
+
+.result-table tr.is-error .ev-judge {
+  color: #8a5a00;
+}
+
 /* 画面には表示しないが、読み上げソフトには伝える文字 */
 .visually-hidden {
   position: absolute;

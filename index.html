@@ -59,10 +59,32 @@
       <ul class="warnings" id="horse-warnings" aria-live="polite"></ul>
     </section>
 
-    <!-- 期待値の結果エリア（ステップ3で中身を作る） -->
+    <!-- 期待値の結果エリア -->
     <section class="card" id="ev-section">
       <h2>2. 期待値</h2>
-      <p class="placeholder">ここに馬ごとの期待値と、プラス／マイナスの判定が入ります（ステップ3で作成）</p>
+
+      <!-- 期待値の説明（初心者向け） -->
+      <div class="explain">
+        <p>期待値＝予想勝率×オッズ。たとえば1.20なら「100円を賭け続けると、平均で120円戻ってくる計算」です。1.00より大きければプラス、小さければマイナスです。</p>
+        <p>自分の予想勝率が「オッズから見た勝率」より高い馬ほど、期待値はプラスになります（予想勝率が正しいことが前提の計算です）。</p>
+      </div>
+
+      <!-- まとめ（プラスの馬／見送り推奨）。aria-live で読み上げソフトにも伝える -->
+      <p class="summary" id="ev-summary" aria-live="polite"></p>
+
+      <!-- 期待値の表（行は script.js が作る。期待値の高い順） -->
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th scope="col" class="col-number">馬番</th>
+            <th scope="col">予想<br>勝率</th>
+            <th scope="col">オッズから<br>見た勝率</th>
+            <th scope="col">期待値</th>
+            <th scope="col" class="ev-judge">判定</th>
+          </tr>
+        </thead>
+        <tbody id="ev-rows"></tbody>
+      </table>
     </section>
 
     <!-- 資金配分の結果エリア（ステップ4で中身を作る） -->
