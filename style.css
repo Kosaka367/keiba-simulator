@@ -337,6 +337,81 @@ h2 {
   color: #8a5a00;
 }
 
+/* ===== 資金配分エリア ===== */
+
+/* 方式の切りかえボタン（3つ横並び） */
+.method-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.method-button {
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: var(--color-main);
+  background: #fff;
+  border: 2px solid var(--color-main);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* 選ばれているボタン */
+.method-button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--color-main);
+}
+
+.alloc-amount {
+  font-weight: bold;
+}
+
+.result-table .is-gain {
+  color: var(--color-main);
+  font-weight: bold;
+}
+
+.result-table .is-loss {
+  color: #b03a2e;
+  font-weight: bold;
+}
+
+/* 「買わない」の行 */
+.result-table tr.is-nobuy td {
+  color: var(--color-muted);
+}
+
+.result-table .no-buy {
+  text-align: left;
+  white-space: normal;
+  font-size: 0.85rem;
+}
+
+/* 合計購入額・残り */
+.alloc-total {
+  margin: 12px 0 8px;
+  padding: 10px 12px;
+  background: var(--color-bg);
+  border-radius: 6px;
+}
+
+.alloc-total div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.alloc-total dt {
+  font-size: 0.9rem;
+}
+
+.alloc-total dd {
+  margin: 0;
+  font-weight: bold;
+}
+
 /* 画面には表示しないが、読み上げソフトには伝える文字 */
 .visually-hidden {
   position: absolute;

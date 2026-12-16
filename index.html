@@ -87,10 +87,55 @@
       </table>
     </section>
 
-    <!-- 資金配分の結果エリア（ステップ4で中身を作る） -->
+    <!-- 資金配分の結果エリア -->
     <section class="card" id="allocation-section">
       <h2>3. 資金配分</h2>
-      <p class="placeholder">ここに予算の配分結果が入ります（ステップ4で作成）</p>
+
+      <!-- 方式の切りかえボタン（aria-pressed で、押されている状態を読み上げソフトに伝える） -->
+      <div class="method-switch" role="group" aria-label="配分の方式">
+        <button type="button" class="method-button" data-method="equal" aria-pressed="true">均等買い</button>
+        <button type="button" class="method-button" data-method="proportional" aria-pressed="false">期待値比例</button>
+        <button type="button" class="method-button" data-method="kelly" aria-pressed="false">控えめケリー</button>
+      </div>
+
+      <!-- 方式の説明 -->
+      <div class="explain">
+        <p id="alloc-description"></p>
+        <p id="alloc-kelly-note" hidden>※予算を「手持ちの軍資金全体」として計算しています。</p>
+        <p id="alloc-rules"></p>
+      </div>
+
+      <!-- 配分を出せないときの理由 -->
+      <p class="summary" id="alloc-message" aria-live="polite"></p>
+
+      <!-- 配分の結果 -->
+      <div id="alloc-result" hidden>
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-number">馬番</th>
+              <th scope="col">購入額</th>
+              <th scope="col">当たったときの<br>払戻</th>
+              <th scope="col">当たったときの<br>収支</th>
+            </tr>
+          </thead>
+          <tbody id="alloc-rows"></tbody>
+        </table>
+
+        <dl class="alloc-total">
+          <div>
+            <dt>合計購入額</dt>
+            <dd id="alloc-total"></dd>
+          </div>
+          <div>
+            <dt>残り（使わないお金）</dt>
+            <dd id="alloc-leftover"></dd>
+          </div>
+        </dl>
+        <p class="hint">「収支」は、その馬が1着になったときの 払戻 − 合計購入額 です。どの馬も当たらなければ、合計購入額がそのまま損になります。</p>
+        <p class="hint" id="alloc-scaled-note" hidden>※合計が予算をこえたため、全体を同じ割合で縮めています。</p>
+        <p class="hint" id="alloc-zero-note" hidden>※予算に対して金額が小さく、どの馬も100円に届きませんでした。</p>
+      </div>
     </section>
   </main>
 

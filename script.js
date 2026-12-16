@@ -23,6 +23,16 @@ const rateTotalValue = document.getElementById("rate-total-value");
 const horseWarnings = document.getElementById("horse-warnings");
 const evSummary = document.getElementById("ev-summary");
 const evRows = document.getElementById("ev-rows");
+const methodButtons = document.querySelectorAll(".method-button");
+const allocDescription = document.getElementById("alloc-description");
+const allocKellyNote = document.getElementById("alloc-kelly-note");
+const allocMessage = document.getElementById("alloc-message");
+const allocResult = document.getElementById("alloc-result");
+const allocRows = document.getElementById("alloc-rows");
+const allocTotal = document.getElementById("alloc-total");
+const allocLeftover = document.getElementById("alloc-leftover");
+const allocScaledNote = document.getElementById("alloc-scaled-note");
+const allocZeroNote = document.getElementById("alloc-zero-note");
 
 // ============================================================
 // 数字の読み取り
@@ -231,7 +241,8 @@ function validate() {
   addRowHint.textContent = isFull ? `最大${CONFIG.MAX_HORSES}頭まで入力できます。` : "";
   addRowHint.hidden = !isFull;
 
-  return rows;
+  // 予算は、警告が出ていないときだけ使う（空欄や入力ミスなら null）
+  return { rows, budget: budgetMessage === "" ? budget : null };
 }
 
 // ============================================================
@@ -282,6 +293,7 @@ function renderExpectedValues(rows) {
     .filter((row) => row.isReady)
     .map((row) => ({
       number: row.number,
+      odds: row.odds,
       rate: row.rate,
       oddsRate: calcOddsRate(row.odds),
       ev: calcExpectedValue(row.odds, row.rate),
@@ -338,14 +350,149 @@ function renderExpectedValues(rows) {
     evSummary.textContent = `期待値がプラスの馬：${plusNumbers.join("、")}`;
     evSummary.className = "summary is-plus";
   }
+
+  // 資金配分で使うため、計算できた馬（期待値の高い順）を返す
+  return ready;
 }
 
 // ============================================================
-// 入力のチェックと期待値の表示を、まとめてやり直す
+// 資金配分の計算
+// ============================================================
+
+// 方式ごとの名前と説明
+const METHODS = {
+  equal: {
+    name: "均等買い",
+    description: "期待値がプラスの馬に、予算を同じ額ずつ分けます。いちばんシンプルな方法です。",
+  },
+  proportional: {
+    name: "期待値比例",
+    description: "「期待値−1」（プラスの大きさ）に比例して分けます。期待値が高い馬ほど多く買います。",
+  },
+  kelly: {
+    name: "控えめケリー",
+    description:
+      `ケリー基準（長い目で資金が最も増えやすい賭け金の割合を出す計算式）の1/${Math.round(1 / CONFIG.KELLY_FRACTION)}だけ買います。` +
+      "当たる見込みが低い馬には少なく、予算を使い切らないことも多い、安全寄りの方法です。",
+  },
+};
+
+let currentMethod = "equal"; // いま選ばれている方式
+
+// 金額を100円単位に切り捨てる（例：3333円 → 3300円）
+function floorToUnit(yen) {
+  return Math.floor(yen / CONFIG.BET_UNIT + 1e-9) * CONFIG.BET_UNIT;
+}
+
+// 予算を配分する
+//   targets：期待値がプラスの馬（odds と rate を持つ）
+//   戻り値：馬ごとの購入額（amount）と、合計・残り
+function allocate(method, targets, budget) {
+  // 1. 方式ごとに、まず金額のもと（1円未満も含む）を出す
+  const raw = targets.map((t) => {
+    const evExact = (t.rate / 100) * t.odds; // 丸める前の期待値
+    if (method === "equal") {
+      return budget / targets.length;
+    }
+    if (method === "proportional") {
+      const totalPlus = targets.reduce((sum, x) => sum + ((x.rate / 100) * x.odds - 1), 0);
+      return (budget * (evExact - 1)) / totalPlus;
+    }
+    // kelly：f =（勝率×オッズ − 1）÷（オッズ − 1）に、1/4を掛ける
+    const f = (evExact - 1) / (t.odds - 1);
+    return budget * f * CONFIG.KELLY_FRACTION;
+  });
+
+  // 2. 1頭あたりの上限（予算の30%）をこえた分は使わない
+  const cap = budget * CONFIG.MAX_RATIO_PER_HORSE;
+  let amounts = raw.map((yen) => Math.min(yen, cap));
+
+  // 3. 合計が予算をこえたら、全体を同じ割合で縮める
+  const sum = amounts.reduce((a, b) => a + b, 0);
+  if (sum > budget) {
+    amounts = amounts.map((yen) => (yen * budget) / sum);
+  }
+
+  // 4. 100円単位に切り捨てる
+  const items = targets.map((t, i) => ({ ...t, amount: floorToUnit(amounts[i]) }));
+  const total = items.reduce((s, item) => s + item.amount, 0);
+  return { items, total, leftover: budget - total, scaled: sum > budget };
+}
+
+// ============================================================
+// 資金配分の表示
+// ============================================================
+
+// 金額を「1,234円」の形にする
+function formatYen(yen) {
+  return `${yen.toLocaleString("ja-JP")}円`;
+}
+
+// 収支を「+1,234円」「−1,234円」の形にする
+function formatProfit(yen) {
+  if (yen > 0) return `+${formatYen(yen)}`;
+  if (yen < 0) return `−${formatYen(-yen)}`;
+  return formatYen(0);
+}
+
+function renderAllocation(ready, budget) {
+  // 方式の説明
+  allocDescription.textContent = METHODS[currentMethod].description;
+  allocKellyNote.hidden = currentMethod !== "kelly";
+
+  const targets = ready.filter((item) => judgeExpectedValue(item.ev).key === "plus");
+
+  // 配分を出せないときは、理由だけ表示する
+  let message = "";
+  if (ready.length === 0) {
+    message = "期待値を計算できる馬がいると、ここに配分が表示されます。";
+  } else if (targets.length === 0) {
+    message = "このレースは見送り推奨のため、配分は出しません。";
+  } else if (budget === null) {
+    message = "予算を入力すると、配分が表示されます。";
+  }
+  allocMessage.textContent = message;
+  allocMessage.hidden = message === "";
+  allocResult.hidden = message !== "";
+  if (message !== "") return;
+
+  const result = allocate(currentMethod, targets, budget);
+
+  // 馬ごとの行
+  const trs = result.items.map((item) => {
+    if (item.amount === 0) {
+      const tr = createResultRow([[`${item.number}`, "col-number"], ["買わない（金額が小さすぎるため）", "no-buy"]], "is-nobuy");
+      tr.cells[1].colSpan = 3;
+      return tr;
+    }
+    const payout = Math.round(item.amount * item.odds); // 当たったときの払戻
+    const profit = payout - result.total; // 当たったときの収支
+    return createResultRow(
+      [
+        [`${item.number}`, "col-number"],
+        [formatYen(item.amount), "alloc-amount"],
+        [formatYen(payout)],
+        [formatProfit(profit), profit > 0 ? "is-gain" : profit < 0 ? "is-loss" : ""],
+      ],
+      ""
+    );
+  });
+  allocRows.replaceChildren(...trs);
+
+  // 全体
+  allocTotal.textContent = formatYen(result.total);
+  allocLeftover.textContent = formatYen(result.leftover);
+  allocScaledNote.hidden = !result.scaled;
+  allocZeroNote.hidden = result.total > 0;
+}
+
+// ============================================================
+// 入力のチェック・期待値・資金配分の表示を、まとめてやり直す
 // ============================================================
 function update() {
-  const rows = validate();
-  renderExpectedValues(rows);
+  const { rows, budget } = validate();
+  const ready = renderExpectedValues(rows);
+  renderAllocation(ready, budget);
 }
 
 // ============================================================
@@ -372,9 +519,25 @@ horseRows.addEventListener("click", (event) => {
 
 addRowButton.addEventListener("click", addRow);
 
+// 資金配分の方式の切りかえ
+for (const button of methodButtons) {
+  button.addEventListener("click", () => {
+    currentMethod = button.dataset.method;
+    for (const b of methodButtons) {
+      b.setAttribute("aria-pressed", b === button ? "true" : "false");
+    }
+    update();
+  });
+}
+
 // ============================================================
 // 最初の表示
 // ============================================================
+// 配分のルールの説明（CONFIG の値を変えると、この文も自動で変わる）
+document.getElementById("alloc-rules").textContent =
+  `期待値がプラスの馬だけが対象です。1頭あたり予算の${Math.round(CONFIG.MAX_RATIO_PER_HORSE * 100)}%までで、` +
+  `金額は${CONFIG.BET_UNIT}円単位に切り捨てます。`;
+
 for (let i = 1; i <= CONFIG.INITIAL_ROWS; i++) {
   horseRows.appendChild(createRow(i));
 }
