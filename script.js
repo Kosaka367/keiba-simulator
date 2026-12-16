@@ -33,6 +33,9 @@ const allocTotal = document.getElementById("alloc-total");
 const allocLeftover = document.getElementById("alloc-leftover");
 const allocScaledNote = document.getElementById("alloc-scaled-note");
 const allocZeroNote = document.getElementById("alloc-zero-note");
+const allocCapNote = document.getElementById("alloc-cap-note");
+const loadSampleButton = document.getElementById("load-sample");
+const clearAllButton = document.getElementById("clear-all");
 
 // ============================================================
 // 数字の読み取り
@@ -414,7 +417,8 @@ function allocate(method, targets, budget) {
   }
 
   // 4. 100円単位に切り捨てる
-  const items = targets.map((t, i) => ({ ...t, amount: floorToUnit(amounts[i]) }));
+  //    capped：上限30%で削られたかどうか（画面に「上限で調整」と出すため）
+  const items = targets.map((t, i) => ({ ...t, amount: floorToUnit(amounts[i]), capped: raw[i] > cap }));
   const total = items.reduce((s, item) => s + item.amount, 0);
   return { items, total, leftover: budget - total, scaled: sum > budget };
 }
@@ -467,7 +471,7 @@ function renderAllocation(ready, budget) {
     }
     const payout = Math.round(item.amount * item.odds); // 当たったときの払戻
     const profit = payout - result.total; // 当たったときの収支
-    return createResultRow(
+    const tr = createResultRow(
       [
         [`${item.number}`, "col-number"],
         [formatYen(item.amount), "alloc-amount"],
@@ -476,7 +480,16 @@ function renderAllocation(ready, budget) {
       ],
       ""
     );
+    // 上限で削られた馬には、購入額の下に小さく「上限で調整」と出す
+    if (item.capped) {
+      const badge = document.createElement("span");
+      badge.className = "cap-badge";
+      badge.textContent = "上限で調整";
+      tr.cells[1].appendChild(badge);
+    }
+    return tr;
   });
+  allocCapNote.hidden = !result.items.some((item) => item.capped && item.amount > 0);
   allocRows.replaceChildren(...trs);
 
   // 全体
@@ -487,12 +500,99 @@ function renderAllocation(ready, budget) {
 }
 
 // ============================================================
+// 入力の保存と読み込み（localStorage：ブラウザの中に小さなデータを残す仕組み）
+// ============================================================
+const STORAGE_KEY = "keiba-simulator:v1";
+
+// 入力例（「入力例を入れる」ボタンで使う）
+const SAMPLE = {
+  budget: "10000",
+  horses: [
+    { number: "1", odds: "5.0", rate: "30" },
+    { number: "2", odds: "3.0", rate: "40" },
+    { number: "3", odds: "10.0", rate: "11" },
+  ],
+};
+
+// いまの入力を、そのままの文字で集める
+function collectInputs() {
+  return {
+    budget: budgetInput.value,
+    horses: Array.from(horseRows.rows).map((tr) => ({
+      number: tr.querySelector(".in-number").value,
+      odds: tr.querySelector(".in-odds").value,
+      rate: tr.querySelector(".in-rate").value,
+    })),
+    method: currentMethod,
+  };
+}
+
+function saveInputs() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(collectInputs()));
+  } catch (e) {
+    // 保存できない設定のブラウザ（プライベートモードなど）では、保存せずにそのまま使う
+  }
+}
+
+// 保存した入力を読み込む（なければ null）
+function loadSavedInputs() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (data && typeof data.budget === "string" && Array.isArray(data.horses)) return data;
+  } catch (e) {
+    // 読めないときは、保存がなかったものとして扱う
+  }
+  return null;
+}
+
+// 画面の入力欄に、データを書き込む
+function applyInputs(data) {
+  budgetInput.value = data.budget;
+  const horses = data.horses.slice(0, CONFIG.MAX_HORSES);
+  const trs = horses.map((h) => {
+    const tr = createRow("");
+    tr.querySelector(".in-number").value = String(h?.number ?? "");
+    tr.querySelector(".in-odds").value = String(h?.odds ?? "");
+    tr.querySelector(".in-rate").value = String(h?.rate ?? "");
+    return tr;
+  });
+  if (trs.length === 0) trs.push(createRow(1)); // 最低1行は残す
+  horseRows.replaceChildren(...trs);
+  if (data.method in METHODS) setMethod(data.method);
+}
+
+// 空の入力（馬番1〜5だけが入った状態）
+function emptyInputs() {
+  const horses = [];
+  for (let i = 1; i <= CONFIG.INITIAL_ROWS; i++) horses.push({ number: String(i), odds: "", rate: "" });
+  return { budget: "", horses };
+}
+
+// オッズ・勝率・予算のどれかが入力されているか
+function hasAnyInput() {
+  const data = collectInputs();
+  return data.budget.trim() !== "" || data.horses.some((h) => h.odds.trim() !== "" || h.rate.trim() !== "");
+}
+
+// ============================================================
+// 資金配分の方式を切りかえる
+// ============================================================
+function setMethod(method) {
+  currentMethod = method;
+  for (const b of methodButtons) {
+    b.setAttribute("aria-pressed", b.dataset.method === method ? "true" : "false");
+  }
+}
+
+// ============================================================
 // 入力のチェック・期待値・資金配分の表示を、まとめてやり直す
 // ============================================================
 function update() {
   const { rows, budget } = validate();
   const ready = renderExpectedValues(rows);
   renderAllocation(ready, budget);
+  saveInputs();
 }
 
 // ============================================================
@@ -522,13 +622,24 @@ addRowButton.addEventListener("click", addRow);
 // 資金配分の方式の切りかえ
 for (const button of methodButtons) {
   button.addEventListener("click", () => {
-    currentMethod = button.dataset.method;
-    for (const b of methodButtons) {
-      b.setAttribute("aria-pressed", b === button ? "true" : "false");
-    }
+    setMethod(button.dataset.method);
     update();
   });
 }
+
+// 「入力例を入れる」ボタン（入力があるときは、上書きしてよいか確認する）
+loadSampleButton.addEventListener("click", () => {
+  if (hasAnyInput() && !confirm("いまの入力を、入力例で上書きします。よろしいですか？")) return;
+  applyInputs(SAMPLE);
+  update();
+});
+
+// 「入力をすべてクリア」ボタン（確認してから消す。方式の選択はそのまま）
+clearAllButton.addEventListener("click", () => {
+  if (!confirm("予算と各馬の入力をすべて消します。よろしいですか？")) return;
+  applyInputs(emptyInputs());
+  update();
+});
 
 // ============================================================
 // 最初の表示
@@ -538,7 +649,6 @@ document.getElementById("alloc-rules").textContent =
   `期待値がプラスの馬だけが対象です。1頭あたり予算の${Math.round(CONFIG.MAX_RATIO_PER_HORSE * 100)}%までで、` +
   `金額は${CONFIG.BET_UNIT}円単位に切り捨てます。`;
 
-for (let i = 1; i <= CONFIG.INITIAL_ROWS; i++) {
-  horseRows.appendChild(createRow(i));
-}
+// 保存した入力があれば復元し、なければ空の行を用意する
+applyInputs(loadSavedInputs() || emptyInputs());
 update();

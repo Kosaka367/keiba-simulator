@@ -26,6 +26,13 @@
     <section class="card" id="input-section">
       <h2>1. 入力</h2>
 
+      <!-- 便利ボタン -->
+      <div class="tool-buttons">
+        <button type="button" id="load-sample" class="btn-sub">入力例を入れる</button>
+        <button type="button" id="clear-all" class="btn-sub btn-sub-danger">入力を<wbr>すべてクリア</button>
+      </div>
+      <p class="hint save-hint">入力はこのブラウザの中だけに自動で保存され、開き直しても残ります（外部には送信しません）。</p>
+
       <!-- 予算 -->
       <div class="field">
         <label for="budget">予算（円）</label>
@@ -94,8 +101,8 @@
       <!-- 方式の切りかえボタン（aria-pressed で、押されている状態を読み上げソフトに伝える） -->
       <div class="method-switch" role="group" aria-label="配分の方式">
         <button type="button" class="method-button" data-method="equal" aria-pressed="true">均等買い</button>
-        <button type="button" class="method-button" data-method="proportional" aria-pressed="false">期待値比例</button>
-        <button type="button" class="method-button" data-method="kelly" aria-pressed="false">控えめケリー</button>
+        <button type="button" class="method-button" data-method="proportional" aria-pressed="false">期待値<wbr>比例</button>
+        <button type="button" class="method-button" data-method="kelly" aria-pressed="false">控えめ<wbr>ケリー</button>
       </div>
 
       <!-- 方式の説明 -->
@@ -115,8 +122,8 @@
             <tr>
               <th scope="col" class="col-number">馬番</th>
               <th scope="col">購入額</th>
-              <th scope="col">当たったときの<br>払戻</th>
-              <th scope="col">当たったときの<br>収支</th>
+              <th scope="col">当たったら<br>払戻</th>
+              <th scope="col">当たったら<br>収支</th>
             </tr>
           </thead>
           <tbody id="alloc-rows"></tbody>
@@ -133,6 +140,7 @@
           </div>
         </dl>
         <p class="hint">「収支」は、その馬が1着になったときの 払戻 − 合計購入額 です。どの馬も当たらなければ、合計購入額がそのまま損になります。</p>
+        <p class="hint" id="alloc-cap-note" hidden>※「上限で調整」の馬は、計算上は予算の上限をこえたため、上限の金額に抑えています（そのぶん「残り」が増えます）。</p>
         <p class="hint" id="alloc-scaled-note" hidden>※合計が予算をこえたため、全体を同じ割合で縮めています。</p>
         <p class="hint" id="alloc-zero-note" hidden>※予算に対して金額が小さく、どの馬も100円に届きませんでした。</p>
       </div>

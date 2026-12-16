@@ -23,6 +23,23 @@ body {
   line-height: 1.7;
 }
 
+/* ボタンや入力欄も、ページと同じ文字の種類にする（何もしないとブラウザ標準の文字になる） */
+button,
+input {
+  font-family: inherit;
+}
+
+/* スマホで、ボタンをすばやく2回押したときに画面が拡大されないようにする */
+button {
+  touch-action: manipulation;
+}
+
+/* ボタンと表の見出しは、言葉の途中で改行しない（<wbr> や <br> の位置で改行する） */
+button,
+th {
+  word-break: keep-all;
+}
+
 main {
   max-width: 720px;
   margin: 0 auto;
@@ -277,7 +294,7 @@ h2 {
 }
 
 .result-table th {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   text-align: right;
   color: var(--color-muted);
   padding: 0 6px 6px;
@@ -412,6 +429,46 @@ h2 {
   font-weight: bold;
 }
 
+/* 「上限で調整」の小さな印 */
+.cap-badge {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.7rem;
+  font-weight: normal;
+  color: #8a5a00;
+}
+
+/* ===== 便利ボタン（入力例・クリア） ===== */
+.tool-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-sub {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-sub:hover {
+  border-color: var(--color-muted);
+}
+
+.btn-sub-danger {
+  color: #b03a2e;
+}
+
+.save-hint {
+  margin: 6px 0 14px;
+  font-size: 0.8rem;
+}
+
 /* 画面には表示しないが、読み上げソフトには伝える文字 */
 .visually-hidden {
   position: absolute;
@@ -467,5 +524,12 @@ h2 {
   /* 「（倍）」「（%）」を消して見出しを短くする */
   .horse-table .unit {
     display: none;
+  }
+
+  /* 結果の表のすき間を少しつめて、狭い画面でも収まるようにする */
+  .result-table th,
+  .result-table td {
+    padding-left: 4px;
+    padding-right: 4px;
   }
 }
