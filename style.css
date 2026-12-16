@@ -33,6 +33,7 @@ h1 {
   font-size: 1.35rem;
   line-height: 1.4;
   margin: 0 0 8px;
+  word-break: keep-all; /* <wbr> の位置以外では改行しない */
 }
 
 h2 {
@@ -89,6 +90,164 @@ h2 {
   font-size: 0.9rem;
 }
 
+/* ===== 入力エリア ===== */
+.field {
+  margin-bottom: 16px;
+}
+
+.field label {
+  display: block;
+  font-weight: bold;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.input {
+  width: 100%;
+  /* 16px未満だと、iPhoneで入力時に画面が勝手に拡大されるため16pxにする */
+  font-size: 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-text);
+}
+
+.input:focus {
+  outline: 2px solid var(--color-main);
+  outline-offset: 0;
+  border-color: var(--color-main);
+}
+
+#budget {
+  max-width: 200px;
+}
+
+/* 入力ミスがある欄 */
+.input.is-invalid {
+  border-color: var(--color-warn-line);
+  background: var(--color-warn-bg);
+}
+
+.field-warning {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: #8a5a00;
+}
+
+/* 馬ごとの入力表 */
+.horse-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.horse-table th {
+  font-size: 0.8rem;
+  text-align: left;
+  color: var(--color-muted);
+  padding: 0 4px 4px;
+  line-height: 1.3;
+}
+
+.horse-table td {
+  padding: 4px;
+}
+
+.horse-table .col-number {
+  width: 4.2em;
+}
+
+.horse-table .col-delete {
+  width: 48px;
+}
+
+.horse-table .in-number {
+  text-align: center;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.btn-delete {
+  width: 44px;
+  height: 44px;
+  font-size: 1.2rem;
+  color: var(--color-muted);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.btn-add {
+  margin-top: 8px;
+  width: 100%;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: bold;
+  color: var(--color-main);
+  background: #fff;
+  border: 2px dashed var(--color-main);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-add:disabled {
+  color: var(--color-muted);
+  border-color: var(--color-border);
+  cursor: not-allowed;
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* 勝率の合計 */
+.rate-total {
+  margin: 16px 0 0;
+  padding: 8px 12px;
+  background: var(--color-bg);
+  border-radius: 6px;
+}
+
+.rate-total strong {
+  font-size: 1.2rem;
+}
+
+.rate-total.is-over {
+  background: var(--color-warn-bg);
+  color: #8a5a00;
+}
+
+/* 警告の一覧 */
+.warnings {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  font-size: 0.85rem;
+  color: #8a5a00;
+}
+
+.warnings:empty {
+  display: none;
+}
+
+/* 画面には表示しないが、読み上げソフトには伝える文字 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* ===== フッター ===== */
 .site-footer {
   max-width: 720px;
@@ -122,5 +281,17 @@ h2 {
 @media (min-width: 640px) {
   h1 {
     font-size: 1.7rem;
+  }
+}
+
+/* ===== スマホなど狭い画面のとき ===== */
+@media (max-width: 400px) {
+  .card {
+    padding: 12px;
+  }
+
+  /* 「（倍）」「（%）」を消して見出しを短くする */
+  .horse-table .unit {
+    display: none;
   }
 }

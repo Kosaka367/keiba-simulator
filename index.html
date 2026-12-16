@@ -10,7 +10,8 @@
 </head>
 <body>
   <header class="site-header">
-    <h1>競馬の期待値・資金配分シミュレーター</h1>
+    <!-- <wbr> は「ここで改行してよい」という目印（言葉の途中で改行されないように） -->
+    <h1>競馬の<wbr>期待値・<wbr>資金配分<wbr>シミュレーター</h1>
     <p class="lead">オッズと自分の予想勝率を入れると、期待値とおすすめの資金配分を計算します（単勝）。</p>
   </header>
 
@@ -21,10 +22,41 @@
       <p>馬券の購入は20歳になってから。無理のない範囲で楽しみましょう</p>
     </section>
 
-    <!-- 入力エリア（ステップ2で中身を作る） -->
+    <!-- 入力エリア -->
     <section class="card" id="input-section">
       <h2>1. 入力</h2>
-      <p class="placeholder">ここに予算と、各馬の「オッズ」「予想勝率」の入力欄が入ります（ステップ2で作成）</p>
+
+      <!-- 予算 -->
+      <div class="field">
+        <label for="budget">予算（円）</label>
+        <!-- inputmode="numeric" でスマホに数字キーボードを出す -->
+        <input id="budget" class="input" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3000">
+        <p class="field-warning" id="budget-warning" hidden></p>
+      </div>
+
+      <!-- 馬ごとの入力表（行は script.js が作る） -->
+      <table class="horse-table">
+        <thead>
+          <tr>
+            <th scope="col" class="col-number">馬番</th>
+            <th scope="col">オッズ<span class="unit">（倍）</span></th>
+            <th scope="col">予想勝率<span class="unit">（%）</span></th>
+            <th scope="col" class="col-delete"><span class="visually-hidden">削除</span></th>
+          </tr>
+        </thead>
+        <tbody id="horse-rows"></tbody>
+      </table>
+
+      <button type="button" id="add-row" class="btn-add">＋ 馬を追加</button>
+      <p class="hint" id="add-row-hint" hidden></p>
+
+      <!-- 勝率の合計 -->
+      <p class="rate-total" id="rate-total">
+        勝率の合計：<strong id="rate-total-value">0</strong>%
+      </p>
+
+      <!-- 入力の警告（aria-live で読み上げソフトにも伝える） -->
+      <ul class="warnings" id="horse-warnings" aria-live="polite"></ul>
     </section>
 
     <!-- 期待値の結果エリア（ステップ3で中身を作る） -->
