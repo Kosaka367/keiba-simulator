@@ -35,6 +35,7 @@
 - 入力（予算・各馬・選んだ方式）は localStorage に自動保存する（外部には送信しない）
 - アクセス解析は Cloudflare Web Analytics（Cookieなし・無料）。index.html の末尾にコードを置く。結果は Cloudflare の管理画面（Analytics & Logs → Web Analytics）で見る
 - プライバシーポリシー・外部送信についてのページは privacy.html（フッターからリンク）。広告・アフィリエイト・アクセス解析など外部サービスを増やしたら、必ずこのページも更新する。問い合わせ先に個人のメールを載せない
+- Google Search Console に登録済み（URLプレフィックス・HTMLタグで確認）。index.html の google-site-verification のタグは消さない（消すと所有権の確認が外れる）
 - 配分の下に「どれかが当たる確率」（買う馬の予想勝率の合計）と「期待収支」（各馬の 購入額×(期待値−1) の合計）を表示する。購入額0円の馬は含めない
 - 【完了】公開前にコミットのメールをnoreplyに差し替える：Gitのメール設定をGitHubの公開用アドレス（noreply）に変え、過去のすべてのコミットも書き換え済み（このファイルには個人のメールアドレスを書かない）
 
