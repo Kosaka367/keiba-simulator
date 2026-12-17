@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使い方・よくある質問｜競馬の期待値・資金配分シミュレーター</title>
+  <meta name="description" content="競馬の期待値・資金配分シミュレーターの使い方と、期待値・オッズから見た勝率・控除率・ケリー基準の考え方を、計算例つきで初心者向けに説明します。">
+  <link rel="canonical" href="https://kosaka367.github.io/keiba-simulator/guide.html">
+
+  <!-- SNSでシェアされたときの見た目（OGP） -->
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="競馬の期待値・資金配分シミュレーター">
+  <meta property="og:title" content="使い方・よくある質問｜競馬の期待値・資金配分シミュレーター">
+  <meta property="og:description" content="期待値・オッズから見た勝率・ケリー基準の考え方を、計算例つきで説明します。">
+  <meta property="og:url" content="https://kosaka367.github.io/keiba-simulator/guide.html">
+  <meta property="og:image" content="https://kosaka367.github.io/keiba-simulator/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- ファビコン（タブのアイコン） -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#1e6b45">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>使い方・<wbr>よくある質問</h1>
+    <p class="lead">競馬の期待値・資金配分シミュレーター</p>
+  </header>
+
+  <main>
+    <a class="back-link" href="index.html">← ツールのトップに戻る</a>
+
+    <section class="notice" aria-label="ご利用上の注意">
+      <p>本ツールは計算の補助であり、的中や利益を保証するものではありません</p>
+      <p>馬券の購入は20歳になってから。無理のない範囲で楽しみましょう</p>
+    </section>
+
+    <article class="doc">
+      <!-- 目次 -->
+      <nav class="toc" aria-label="目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#how-to">使い方（3ステップ）</a></li>
+          <li><a href="#ev">期待値とは？</a></li>
+          <li><a href="#odds-rate">「オッズから見た勝率」とは？</a></li>
+          <li><a href="#methods">3つの配分方式の違い</a></li>
+          <li><a href="#kelly">ケリー基準とは？（1/4と30%の理由）</a></li>
+          <li><a href="#faq">よくある質問</a></li>
+          <li><a href="#caution">ご注意</a></li>
+        </ol>
+      </nav>
+
+      <!-- ===== 1. 使い方 ===== -->
+      <h2 id="how-to">1. 使い方（3ステップ）</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <strong>オッズと予想勝率を入れる</strong>
+            <p>予算と、馬ごとの「単勝オッズ」と「自分の予想勝率（%）」を入力します。試しに使うときは、ツールの「入力例を入れる」ボタンが便利です。</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <strong>期待値を見る</strong>
+            <p>馬ごとの期待値が、高い順に並びます。1.00より大きい馬は「＋ プラス」、小さい馬は「－ マイナス」と表示されます。</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <strong>配分の方式を選ぶ</strong>
+            <p>「均等買い」「期待値比例」「控えめケリー」から選ぶと、期待値がプラスの馬だけを対象に、予算の配分が表示されます。</p>
+          </div>
+        </li>
+      </ol>
+      <p>このページの計算例は、すべてツールの「入力例」と同じ数字です。電卓で確かめながら読めます。</p>
+      <table class="doc-table example-table">
+        <caption>入力例（予算 10,000円）</caption>
+        <tr><th scope="col">馬番</th><th scope="col">単勝オッズ</th><th scope="col">予想勝率</th></tr>
+        <tr><td>1番</td><td>5.0倍</td><td>30%</td></tr>
+        <tr><td>2番</td><td>3.0倍</td><td>40%</td></tr>
+        <tr><td>3番</td><td>10.0倍</td><td>11%</td></tr>
+      </table>
+
+      <!-- ===== 2. 期待値 ===== -->
+      <h2 id="ev">2. 期待値とは？</h2>
+      <p>期待値は、「同じ条件の賭けを何度もくり返したとき、賭けたお金に対して平均でどれくらい戻ってくるか」を表す数字です。単勝の場合は、次の式で計算します。</p>
+      <p class="formula">期待値 ＝ 予想勝率 × オッズ</p>
+      <div class="example">
+        <p class="example-title">計算例</p>
+        <ul>
+          <li>予想勝率25%・オッズ5.0倍 → 0.25 × 5.0 ＝ <strong>1.25</strong><br>
+            100円を賭け続けると、平均で125円戻ってくる計算です（プラス）。</li>
+          <li>予想勝率10%・オッズ8.0倍 → 0.10 × 8.0 ＝ <strong>0.80</strong><br>
+            100円を賭け続けると、平均で80円しか戻らない計算です（マイナス）。</li>
+        </ul>
+      </div>
+      <p>期待値はあくまで「平均」です。期待値がプラスでも、1回1回のレースでは外れることのほうが多い場合もあります。また、予想勝率が実際より高すぎれば、期待値も実際より高く出ます。</p>
+
+      <!-- ===== 3. オッズから見た勝率 ===== -->
+      <h2 id="odds-rate">3. 「オッズから見た勝率」とは？</h2>
+      <p>オッズを逆から見ると、「その馬が勝つと世の中の馬券がどれくらい見込んでいるか」の目安になります。</p>
+      <p class="formula">オッズから見た勝率 ＝ 1 ÷ オッズ</p>
+      <p>例：オッズ5.0倍 → 1 ÷ 5.0 ＝ 20%</p>
+      <p><strong>自分の予想勝率が「オッズから見た勝率」より高い馬ほど、期待値はプラスになります。</strong>入力例で比べると次のとおりです。</p>
+
+      <!-- 図：予想勝率とオッズから見た勝率の比較（横棒） -->
+      <figure class="bar-figure">
+        <figcaption>予想勝率（緑）と、オッズから見た勝率（灰色）の比較</figcaption>
+        <div class="bar-group">
+          <p class="bar-label">1番（5.0倍）期待値 1.50</p>
+          <div class="bar-row"><span class="bar-track"><span class="bar bar-mine" style="width: 75%"></span></span><span class="bar-value">予想 30%</span></div>
+          <div class="bar-row"><span class="bar-track"><span class="bar bar-odds" style="width: 50%"></span></span><span class="bar-value">オッズ 20.0%</span></div>
+        </div>
+        <div class="bar-group">
+          <p class="bar-label">2番（3.0倍）期待値 1.20</p>
+          <div class="bar-row"><span class="bar-track"><span class="bar bar-mine" style="width: 100%"></span></span><span class="bar-value">予想 40%</span></div>
+          <div class="bar-row"><span class="bar-track"><span class="bar bar-odds" style="width: 83.3%"></span></span><span class="bar-value">オッズ 33.3%</span></div>
+        </div>
+        <div class="bar-group">
+          <p class="bar-label">3番（10.0倍）期待値 1.10</p>
+          <div class="bar-row"><span class="bar-track"><span class="bar bar-mine" style="width: 27.5%"></span></span><span class="bar-value">予想 11%</span></div>
+          <div class="bar-row"><span class="bar-track"><span class="bar bar-odds" style="width: 25%"></span></span><span class="bar-value">オッズ 10.0%</span></div>
+        </div>
+        <p class="figure-note">3頭とも、緑の棒（予想）が灰色の棒（オッズ）より長いので、期待値がプラスになっています。</p>
+      </figure>
+
+      <h3>控除率（JRAが差し引く分）について</h3>
+      <p>馬券の売上は、全額が払い戻しに回るわけではありません。JRAの単勝では、売上のおよそ20%が差し引かれ（これを<strong>控除率</strong>といいます）、残りのおよそ80%が払い戻しに回ります。</p>
+      <p>そのため、出走する全頭の「オッズから見た勝率」を足すと、100%ではなく、およそ125%前後（1 ÷ 0.8）になります。言いかえると、<strong>何も考えずに買うと、平均では期待値が1.00を下回りやすい</strong>しくみです。期待値がプラスになるのは、自分の予想勝率がオッズから見た勝率をはっきり上回る馬に限られます。</p>
+      <p class="small-note">※控除率は馬券の種類によって異なります。最新の正確な値はJRAの公式情報でご確認ください。</p>
+
+      <!-- ===== 4. 3つの配分方式 ===== -->
+      <h2 id="methods">4. 3つの配分方式の違い</h2>
+      <p>どの方式も、<strong>期待値がプラスの馬だけ</strong>が対象です。1頭あたり予算の30%までで、金額は100円単位に切り捨てます。入力例（予算10,000円）での結果は次のとおりです。</p>
+      <div class="table-scroll">
+        <table class="doc-table method-table">
+          <caption>入力例での配分（単位：円）</caption>
+          <tr><th scope="col"></th><th scope="col">均等買い</th><th scope="col">期待値<wbr>比例</th><th scope="col">控えめ<wbr>ケリー</th></tr>
+          <tr><th scope="row">1番</th><td>3,000</td><td>3,000</td><td>300</td></tr>
+          <tr><th scope="row">2番</th><td>3,000</td><td>2,500</td><td>200</td></tr>
+          <tr><th scope="row">3番</th><td>3,000</td><td>1,200</td><td>—</td></tr>
+          <tr class="row-total"><th scope="row">合計</th><td>9,000</td><td>6,700</td><td>500</td></tr>
+          <tr class="row-total"><th scope="row">期待収支</th><td>+2,400</td><td>+2,120</td><td>+190</td></tr>
+        </table>
+      </div>
+      <p class="small-note">※「—」は、計算した金額が100円に届かず「買わない」馬です。<br>※期待収支は「この配分で同じような買い方を何度も続けたときの、1レースあたりの平均」で、予想勝率が正しいことが前提の計算です。実際の収支を約束するものではありません。</p>
+
+      <dl class="method-list">
+        <dt>均等買い</dt>
+        <dd>
+          <p>期待値がプラスの馬に、予算を同じ額ずつ分けます（例：10,000 ÷ 3 ＝ 3,333円 → 上限30%の3,000円）。</p>
+          <p><strong>向いている人：</strong>まずはシンプルに試したい人。どの馬にも同じだけ賭けるので、結果を振り返りやすい方法です。</p>
+        </dd>
+        <dt>期待値比例</dt>
+        <dd>
+          <p>「期待値 − 1」（プラスの大きさ）に比例して分けます。入力例では 0.5：0.2：0.1 の割合になります（1番は上限の3,000円で調整）。</p>
+          <p><strong>向いている人：</strong>自分の予想の「自信の差」を金額に反映したい人。</p>
+        </dd>
+        <dt>控えめケリー</dt>
+        <dd>
+          <p>ケリー基準（次の章で説明）で出した金額の1/4だけ買います。予算の多くを使わずに残すことが多い、安全寄りの方法です。</p>
+          <p><strong>向いている人：</strong>手持ちの軍資金を長く守りながら続けたい人。予算を「1レース分」ではなく「軍資金全体」として入力するのが前提です。</p>
+        </dd>
+      </dl>
+
+      <!-- ===== 5. ケリー基準 ===== -->
+      <h2 id="kelly">5. ケリー基準とは？（1/4と30%の理由）</h2>
+      <p>ケリー基準は、「勝率とオッズが分かっているとき、手持ちの資金の何%を賭けると、長い目で資金が最も増えやすいか」を出す計算式です。単勝では次のようになります。</p>
+      <p class="formula">賭ける割合 ＝ <span class="nowrap">（予想勝率 × オッズ − 1）</span> <span class="nowrap">÷（オッズ − 1）</span></p>
+      <div class="example">
+        <p class="example-title">計算例（入力例の1番：予想勝率30%・オッズ5.0倍）</p>
+        <ul>
+          <li>賭ける割合 ＝（0.30 × 5.0 − 1）÷（5.0 − 1）＝ 0.5 ÷ 4 ＝ <strong>0.125（12.5%）</strong></li>
+          <li>本ツールでは、その1/4 → 12.5% ÷ 4 ＝ <strong>3.125%</strong></li>
+          <li>軍資金10,000円なら 10,000 × 0.03125 ＝ 312.5円 → 100円単位に切り捨てて <strong>300円</strong></li>
+        </ul>
+      </div>
+
+      <h3>なぜ1/4にしているのか</h3>
+      <p>ケリー基準は、<strong>予想勝率が正確であること</strong>を前提にした計算です。ところが、自分の予想勝率は実際より高めになりがちです。予想勝率を高く見積もりすぎると、ケリー基準は賭けすぎの金額を出してしまいます。</p>
+      <p>また、計算どおりの割合（フルケリー）で賭けても、資金の増減の波はかなり大きくなります。そこで本ツールでは、一般に「ハーフケリー」「クォーターケリー」などと呼ばれる控えめな使い方にならい、<strong>計算結果の1/4</strong>だけを賭けるようにしています。資金の増え方はゆるやかになりますが、そのぶん予想のずれや連敗に強くなります。</p>
+
+      <h3>なぜ1頭30%までにしているのか</h3>
+      <p>どの方式でも、1頭に予算の30%をこえて配分しないようにしています。主な理由は次の2つです。</p>
+      <ul>
+        <li><strong>入力ミスや思い込みへの備え：</strong>予想勝率を打ちまちがえたり、高く見積もりすぎたりしても、1頭に資金が集中しすぎないようにするため。</li>
+        <li><strong>1頭が外れたときの影響をおさえるため：</strong>たとえば均等買いで対象が2頭だけなら、上限がないと予算の50%ずつになりますが、上限があれば30%ずつにとどまります。</li>
+      </ul>
+      <p>上限で金額をおさえた馬には、ツールで「上限で調整」と表示されます。使わなかった分は「残り」になります。</p>
+
+      <!-- ===== 6. よくある質問 ===== -->
+      <h2 id="faq">6. よくある質問</h2>
+      <div class="faq">
+        <details>
+          <summary>予想勝率はどうやって決めればいいですか？</summary>
+          <p>決め方は自由です。過去の成績やコース・距離の相性などから自分で考える、予想の印を数字に置きかえる、予想AIなどが出した確率を使う、といった方法があります。</p>
+          <p>大切なのは、<strong>全頭の予想勝率を足すと100%前後になる</strong>ようにすることです。本ツールでは、合計が110%をこえると警告が出ます。自信がないときは、少し控えめな数字にしておくのがおすすめです。</p>
+        </details>
+        <details>
+          <summary>「このレースは見送り推奨」とはどういう意味ですか？</summary>
+          <p>入力した予想勝率とオッズで計算すると、期待値がプラスの馬が1頭もいない、という意味です。その場合は配分も表示しません。「買わない」ことも、資金を守るための大事な選択肢の1つです。</p>
+        </details>
+        <details>
+          <summary>期待値がプラスなら、必ず得をするのですか？</summary>
+          <p>いいえ。期待値は、予想勝率が正しいと仮定したときの「長い目で見た平均」です。予想勝率がずれていればプラスにはなりませんし、予想が正しくても、短い期間では損をすることは十分にあります。</p>
+        </details>
+        <details>
+          <summary>オッズはいつの数字を入れればいいですか？</summary>
+          <p>オッズは締め切りの直前まで変わります。期待値はオッズで大きく変わるので、なるべく買う直前の最新のオッズを入れて計算し直してください。</p>
+        </details>
+        <details>
+          <summary>入力した数字は保存されますか？ 外部に送られますか？</summary>
+          <p>入力した数字は、お使いのブラウザの中だけに自動で保存され、開き直しても残ります。入力した数字が外部に送信されることはありません。消したいときは、ツールの「入力をすべてクリア」ボタンを押してください。</p>
+          <p>詳しくは<a href="privacy.html">プライバシーポリシー・外部送信について</a>をご覧ください。</p>
+        </details>
+        <details>
+          <summary>「上限で調整」と表示されるのはなぜですか？</summary>
+          <p>計算上の金額が、1頭あたりの上限（予算の30%）をこえたためです。上限の金額におさえているので、期待値比例でも2頭が同じ金額になることがあります。理由は<a href="#kelly">「なぜ1頭30%までにしているのか」</a>をご覧ください。</p>
+        </details>
+        <details>
+          <summary>控えめケリーだと、予算をほとんど使わないのはなぜですか？</summary>
+          <p>ケリー基準は「手持ちの軍資金全体のうち何%を賭けるか」を出す計算で、さらにその1/4にしているためです。たとえば入力例では、10,000円のうち500円だけを使います。1レースで使い切る予算ではなく、軍資金全体として入力してください。</p>
+        </details>
+        <details>
+          <summary>複勝や馬連にも使えますか？</summary>
+          <p>現在は単勝だけに対応しています。複勝・馬連などへの対応は、今後検討します。</p>
+        </details>
+        <details>
+          <summary>料金や登録は必要ですか？</summary>
+          <p>無料で、登録も不要です。スマホでもパソコンでも使えます。</p>
+        </details>
+      </div>
+
+      <!-- ===== 7. ご注意 ===== -->
+      <h2 id="caution">7. ご注意</h2>
+      <ul>
+        <li>本ツールは計算の補助であり、的中や利益を保証するものではありません。</li>
+        <li>計算結果は、入力した予想勝率が正しいことを前提にしたものです。最終的な判断はご自身で行ってください。</li>
+        <li>馬券の購入は20歳になってから。無理のない範囲で楽しみましょう。</li>
+      </ul>
+
+      <p class="doc-cta"><a class="guide-banner" href="index.html">ツールで計算してみる →</a></p>
+    </article>
+
+    <a class="back-link" href="index.html">← ツールのトップに戻る</a>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-links"><a href="index.html">ツールのトップ</a> <span aria-hidden="true">｜</span> <a href="privacy.html">プライバシーポリシー・外部送信について</a></p>
+    <p class="footer-notice">本ツールは計算の補助であり、的中や利益を保証するものではありません。<br>
+      馬券の購入は20歳になってから。無理のない範囲で楽しみましょう。</p>
+  </footer>
+
+  <!-- アクセス解析（Cloudflare Web Analytics。Cookieは使わない） -->
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7bd8cd93b1434bc382abb2c044ad7f1c"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

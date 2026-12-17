@@ -645,6 +645,298 @@ h2 {
   color: var(--color-muted);
 }
 
+/* ===== 使い方ページ ===== */
+
+/* 使い方ページへの案内（トップページの注意書きの下など） */
+.guide-banner {
+  display: block;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: #e3f3ea;
+  border: 1px solid #b9dcc7;
+  border-radius: 10px;
+  color: var(--color-main);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.guide-banner:hover {
+  background: #d6eddf;
+}
+
+.guide-banner-label {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 8px;
+  font-size: 0.75rem;
+  color: #fff;
+  background: var(--color-main);
+  border-radius: 999px;
+  vertical-align: 1px;
+}
+
+.doc-cta {
+  margin-top: 24px;
+}
+
+.doc-cta .guide-banner {
+  text-align: center;
+  margin: 0;
+}
+
+.doc h3 {
+  font-size: 1rem;
+  margin: 20px 0 6px;
+}
+
+/* 目次 */
+.toc {
+  background: var(--color-bg);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.toc-title {
+  margin: 0 0 4px;
+  font-weight: bold;
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+.toc li {
+  padding: 3px 0;
+}
+
+/* 式の中で、かっこのまとまりの途中では改行しない */
+.formula .nowrap {
+  display: inline-block;
+}
+
+/* 使い方の3ステップ */
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+
+.steps li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.steps li:last-child {
+  border-bottom: none;
+}
+
+.steps p {
+  margin: 2px 0 0;
+}
+
+.step-num {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-main);
+  color: #fff;
+  font-weight: bold;
+}
+
+/* 式 */
+.formula {
+  margin: 10px 0;
+  padding: 10px 12px;
+  text-align: center;
+  font-weight: bold;
+  background: #eef5f0;
+  border-radius: 8px;
+}
+
+/* 計算例の枠 */
+.example {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-main);
+  border-radius: 6px;
+}
+
+.example-title {
+  margin: 0 0 4px;
+  font-weight: bold;
+  color: var(--color-main);
+}
+
+.example ul {
+  margin: 0;
+}
+
+.example li + li {
+  margin-top: 6px;
+}
+
+.small-note {
+  font-size: 0.8rem !important;
+  color: var(--color-muted);
+}
+
+/* 表 */
+.example-table caption {
+  text-align: left;
+  font-weight: bold;
+  padding-bottom: 4px;
+}
+
+.example-table th {
+  width: auto;
+}
+
+.table-scroll {
+  overflow-x: auto; /* 狭い画面では表を横にスクロールできるようにする */
+}
+
+.method-table caption {
+  text-align: left;
+  font-weight: bold;
+  padding-bottom: 4px;
+}
+
+.method-table th {
+  width: auto;
+  text-align: center;
+}
+
+.method-table th[scope="row"] {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.method-table td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.method-table {
+  font-size: 0.85rem;
+}
+
+.method-table th,
+.method-table td {
+  padding: 6px 5px;
+}
+
+.method-table .row-total td,
+.method-table .row-total th {
+  font-weight: bold;
+}
+
+/* 図：予想勝率とオッズから見た勝率の横棒 */
+.bar-figure {
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: var(--color-bg);
+  border-radius: 8px;
+}
+
+.bar-figure figcaption {
+  font-size: 0.85rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.bar-group + .bar-group {
+  margin-top: 10px;
+}
+
+.bar-label {
+  margin: 0 0 2px;
+  font-size: 0.85rem !important;
+  font-weight: bold;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0;
+}
+
+/* 棒の入れ物（幅は一定。中の棒の長さを % で決める。40% を棒いっぱいとして描いている） */
+.bar-track {
+  flex: 0 0 60%;
+}
+
+.bar {
+  display: block;
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+}
+
+.bar-mine {
+  background: var(--color-main);
+}
+
+.bar-odds {
+  background: #a9b2ac;
+}
+
+.bar-value {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.figure-note {
+  margin: 8px 0 0;
+  font-size: 0.85rem !important;
+}
+
+/* 配分方式の説明 */
+.method-list dt {
+  margin-top: 12px;
+  font-weight: bold;
+  color: var(--color-main);
+}
+
+.method-list dd {
+  margin: 4px 0 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-border);
+}
+
+.method-list dd p {
+  margin: 0 0 4px;
+}
+
+/* よくある質問（押すと開く） */
+.faq details {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  margin: 8px 0;
+  padding: 0 12px;
+}
+
+.faq summary {
+  padding: 12px 0;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.faq details[open] summary {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.faq details p {
+  margin: 8px 0;
+}
+
 .back-link {
   display: inline-block;
   margin: 4px 0 8px;
@@ -673,6 +965,11 @@ h2 {
   /* 「（倍）」「（%）」を消して見出しを短くする */
   .horse-table .unit {
     display: none;
+  }
+
+  /* 文章のページの白い枠の余白を少しつめる */
+  .doc {
+    padding: 16px 12px;
   }
 
   /* 結果の表のすき間を少しつめて、狭い画面でも収まるようにする */
