@@ -427,6 +427,29 @@ h2 {
 .alloc-total dd {
   margin: 0;
   font-weight: bold;
+  white-space: nowrap; /* 金額の途中で改行しない */
+}
+
+/* 全体の見通し（当たる確率・期待収支） */
+.alloc-outlook {
+  margin-top: 0;
+  background: #eef5f0;
+}
+
+.alloc-total div + div {
+  margin-top: 2px;
+}
+
+.alloc-total dt {
+  padding-right: 8px;
+}
+
+.alloc-total .is-gain {
+  color: var(--color-main);
+}
+
+.alloc-total .is-loss {
+  color: #b03a2e;
 }
 
 /* 「上限で調整」の小さな印 */

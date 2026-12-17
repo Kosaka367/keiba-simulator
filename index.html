@@ -139,6 +139,19 @@
             <dd id="alloc-leftover"></dd>
           </div>
         </dl>
+
+        <!-- この買い方全体の見通し -->
+        <dl class="alloc-total alloc-outlook">
+          <div>
+            <dt>どれかが当たる確率</dt>
+            <dd id="alloc-hit-rate"></dd>
+          </div>
+          <div>
+            <dt>期待収支（1レースの平均）</dt>
+            <dd id="alloc-expected-profit"></dd>
+          </div>
+        </dl>
+        <p class="hint">「どれかが当たる確率」は、買う馬の予想勝率の合計です。「期待収支」は、この配分で同じような買い方を何度も続けたときに、1レースあたり平均でいくら増える（減る）計算かを表します（各馬の 購入額×(期待値−1) の合計）。どちらも予想勝率が正しいことが前提です。</p>
         <p class="hint">「収支」は、その馬が1着になったときの 払戻 − 合計購入額 です。どの馬も当たらなければ、合計購入額がそのまま損になります。</p>
         <p class="hint" id="alloc-cap-note" hidden>※「上限で調整」の馬は、計算上は予算の上限をこえたため、上限の金額に抑えています（そのぶん「残り」が増えます）。</p>
         <p class="hint" id="alloc-scaled-note" hidden>※合計が予算をこえたため、全体を同じ割合で縮めています。</p>

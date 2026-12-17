@@ -31,6 +31,8 @@ const allocResult = document.getElementById("alloc-result");
 const allocRows = document.getElementById("alloc-rows");
 const allocTotal = document.getElementById("alloc-total");
 const allocLeftover = document.getElementById("alloc-leftover");
+const allocHitRate = document.getElementById("alloc-hit-rate");
+const allocExpectedProfit = document.getElementById("alloc-expected-profit");
 const allocScaledNote = document.getElementById("alloc-scaled-note");
 const allocZeroNote = document.getElementById("alloc-zero-note");
 const allocCapNote = document.getElementById("alloc-cap-note");
@@ -495,6 +497,18 @@ function renderAllocation(ready, budget) {
   // 全体
   allocTotal.textContent = formatYen(result.total);
   allocLeftover.textContent = formatYen(result.leftover);
+
+  // この買い方全体の見通し（買う馬＝購入額が0円より大きい馬だけで計算する）
+  const bought = result.items.filter((item) => item.amount > 0);
+  //   どれかが当たる確率 = 買う馬の予想勝率の合計（単勝は1頭しか当たらないので、足し算でよい）
+  const hitRate = bought.reduce((sum, item) => sum + item.rate, 0);
+  //   期待収支 = 各馬の 購入額 ×（期待値 − 1）の合計。期待値は丸める前の値を使う
+  const expectedProfit = Math.round(
+    bought.reduce((sum, item) => sum + item.amount * ((item.rate / 100) * item.odds - 1), 0)
+  );
+  allocHitRate.textContent = `約${formatPercent(hitRate)}%`;
+  allocExpectedProfit.textContent = formatProfit(expectedProfit);
+  allocExpectedProfit.className = expectedProfit > 0 ? "is-gain" : expectedProfit < 0 ? "is-loss" : "";
   allocScaledNote.hidden = !result.scaled;
   allocZeroNote.hidden = result.total > 0;
 }
