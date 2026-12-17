@@ -8,6 +8,7 @@ const CONFIG = {
   WIN_RATE_WARN_TOTAL: 110,   // 勝率の合計がこの値(%)を超えたら警告する
   INITIAL_ROWS: 5,            // 最初に用意する行の数
   MAX_HORSES: 18,             // 1レースの最大頭数（JRAは最大18頭）
+  SITE_URL: "https://kosaka367.github.io/keiba-simulator/", // 公開URL（コピーする文の最後に付ける）
 };
 
 // ============================================================
@@ -38,6 +39,9 @@ const allocZeroNote = document.getElementById("alloc-zero-note");
 const allocCapNote = document.getElementById("alloc-cap-note");
 const loadSampleButton = document.getElementById("load-sample");
 const clearAllButton = document.getElementById("clear-all");
+const copyResultButton = document.getElementById("copy-result");
+const copyStatus = document.getElementById("copy-status");
+const copyPreviewText = document.getElementById("copy-preview-text");
 
 // ============================================================
 // 数字の読み取り
@@ -509,8 +513,58 @@ function renderAllocation(ready, budget) {
   allocHitRate.textContent = `約${formatPercent(hitRate)}%`;
   allocExpectedProfit.textContent = formatProfit(expectedProfit);
   allocExpectedProfit.className = expectedProfit > 0 ? "is-gain" : expectedProfit < 0 ? "is-loss" : "";
+
+  // コピー用の文を作っておく
+  shareText = buildShareText(budget, bought, result, hitRate, expectedProfit);
+  copyPreviewText.textContent = shareText;
+  copyStatus.textContent = "";
   allocScaledNote.hidden = !result.scaled;
   allocZeroNote.hidden = result.total > 0;
+}
+
+// ============================================================
+// 結果をコピーする
+// ============================================================
+let shareText = ""; // いまの結果をまとめた文（コピーボタンで使う）
+
+// 結果を、メモやSNSに貼りやすい短い文にまとめる
+function buildShareText(budget, bought, result, hitRate, expectedProfit) {
+  const lines = [`【競馬 期待値シミュレーター】${METHODS[currentMethod].name}・予算${formatYen(budget)}`];
+  if (bought.length === 0) {
+    lines.push("金額が小さく、買う馬なし");
+  } else {
+    // 例：「1番 3,000円／2番 2,500円」
+    lines.push(bought.map((item) => `${item.number}番 ${formatYen(item.amount)}`).join("／"));
+    lines.push(`合計${formatYen(result.total)}・当たる確率 約${formatPercent(hitRate)}%`);
+    lines.push(`期待収支 ${formatProfit(expectedProfit)}（1レースの平均）`);
+  }
+  lines.push(CONFIG.SITE_URL);
+  lines.push("※計算の補助であり利益を保証しません");
+  return lines.join("\n");
+}
+
+// 文をコピーする。新しい方法（Clipboard API）が使えないときは、古い方法で試す
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e2) {
+      ok = false;
+    }
+    textarea.remove();
+    return ok;
+  }
 }
 
 // ============================================================
@@ -640,6 +694,14 @@ for (const button of methodButtons) {
     update();
   });
 }
+
+// 「結果をコピー」ボタン
+copyResultButton.addEventListener("click", async () => {
+  const ok = await copyText(shareText);
+  copyStatus.textContent = ok
+    ? "コピーしました。メモやSNSに貼り付けられます。"
+    : "コピーできませんでした。下の「コピーされる文を見る」を開いて、文を長押し（右クリック）でコピーしてください。";
+});
 
 // 「入力例を入れる」ボタン（入力があるときは、上書きしてよいか確認する）
 loadSampleButton.addEventListener("click", () => {

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 緑の角丸四角に、白い蹄鉄（ていてつ：馬のくつ） -->
+  <rect width="64" height="64" rx="14" fill="#1e6b45"/>
+  <path d="M18 13 V33 A14 14 0 0 0 46 33 V13" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+  <!-- 蹄鉄のくぎ穴 -->
+  <circle cx="18" cy="21" r="1.9" fill="#1e6b45"/>
+  <circle cx="18" cy="31" r="1.9" fill="#1e6b45"/>
+  <circle cx="46" cy="21" r="1.9" fill="#1e6b45"/>
+  <circle cx="46" cy="31" r="1.9" fill="#1e6b45"/>
+  <!-- 期待値プラスを表す金色の「＋」 -->
+  <path d="M32 18 V30 M26 24 H38" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/>
+</svg>

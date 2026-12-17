@@ -6,6 +6,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>競馬の期待値・資金配分シミュレーター</title>
   <meta name="description" content="オッズと自分の予想勝率から、期待値と資金配分を計算する無料ツール（単勝）">
+
+  <!-- SNSでシェアされたときの見た目（OGP）。画像とURLは「https://」から始まる完全な形で書く必要がある -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="競馬の期待値・資金配分シミュレーター">
+  <meta property="og:title" content="競馬の期待値・資金配分シミュレーター">
+  <meta property="og:description" content="オッズと自分の予想勝率を入れるだけで、期待値と予算のおすすめ配分（均等買い・期待値比例・控えめケリー）を計算。無料・登録不要・スマホ対応（単勝）。">
+  <meta property="og:url" content="https://kosaka367.github.io/keiba-simulator/">
+  <meta property="og:image" content="https://kosaka367.github.io/keiba-simulator/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="競馬の期待値・資金配分シミュレーター">
+  <!-- X（旧Twitter）で大きな画像つきカードにする -->
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- ファビコン（タブのアイコン） -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#1e6b45">
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -156,6 +177,14 @@
         <p class="hint" id="alloc-cap-note" hidden>※「上限で調整」の馬は、計算上は予算の上限をこえたため、上限の金額に抑えています（そのぶん「残り」が増えます）。</p>
         <p class="hint" id="alloc-scaled-note" hidden>※合計が予算をこえたため、全体を同じ割合で縮めています。</p>
         <p class="hint" id="alloc-zero-note" hidden>※予算に対して金額が小さく、どの馬も100円に届きませんでした。</p>
+
+        <!-- 結果をコピーするボタン（メモやSNSに貼るため） -->
+        <button type="button" id="copy-result" class="btn-copy">結果をコピー</button>
+        <p class="copy-status" id="copy-status" aria-live="polite"></p>
+        <details class="copy-preview">
+          <summary>コピーされる文を見る</summary>
+          <pre id="copy-preview-text"></pre>
+        </details>
       </div>
     </section>
   </main>

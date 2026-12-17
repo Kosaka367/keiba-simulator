@@ -452,6 +452,57 @@ h2 {
   color: #b03a2e;
 }
 
+/* 結果をコピーするボタン */
+.btn-copy {
+  margin-top: 12px;
+  width: 100%;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #fff;
+  background: var(--color-main);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-copy:hover {
+  opacity: 0.9;
+}
+
+.copy-status {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--color-main);
+}
+
+.copy-status:empty {
+  display: none;
+}
+
+.copy-preview {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.copy-preview summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.copy-preview pre {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  background: var(--color-bg);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--color-text);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
 /* 「上限で調整」の小さな印 */
 .cap-badge {
   display: block;
