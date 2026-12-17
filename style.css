@@ -574,8 +574,83 @@ h2 {
   margin-bottom: 12px;
 }
 
-.note-link a {
+.note-link a,
+.footer-links a {
   color: var(--color-main);
+}
+
+/* フッターのリンクは、指で押しやすいよう上下に余白をとる */
+.footer-links a {
+  display: inline-block;
+  padding: 8px 4px;
+}
+
+/* ===== 文章のページ（プライバシーポリシーなど） ===== */
+.doc {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 20px 16px;
+  margin: 16px 0;
+}
+
+.doc h2 {
+  margin-top: 28px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.doc h2:first-of-type {
+  margin-top: 8px;
+}
+
+.doc p,
+.doc li {
+  font-size: 0.95rem;
+}
+
+.doc ul {
+  padding-left: 1.3em;
+}
+
+.doc a {
+  color: var(--color-main);
+  overflow-wrap: anywhere; /* 長いURLが画面からはみ出すときだけ途中で改行する */
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 8px 0;
+}
+
+.doc-table th,
+.doc-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+}
+
+.doc-table th {
+  width: 7em;
+  background: var(--color-bg);
+  font-weight: bold;
+}
+
+.doc-date {
+  margin-top: 28px;
+  text-align: right;
+  color: var(--color-muted);
+}
+
+.back-link {
+  display: inline-block;
+  margin: 4px 0 8px;
+  padding: 10px 4px;
+  color: var(--color-main);
+  font-weight: bold;
 }
 
 .footer-notice {
